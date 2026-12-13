@@ -12,24 +12,39 @@
 		"offensive-security"
 	],
 	"license": "MIT",
+	"author": "cbxcvl (https://github.com/cbxcvl)",
+	"homepage": "https://github.com/cbxcvl/pi-hinoki-offensive-provider#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cbxcvl/pi-hinoki-offensive-provider.git"
+	},
+	"bugs": {
+		"url": "https://github.com/cbxcvl/pi-hinoki-offensive-provider/issues"
+	},
+	"engines": {
+		"node": ">=22"
+	},
+	"pi": {
+		"extensions": [
+			"./index.ts"
+		],
+		"image": "https://raw.githubusercontent.com/cbxcvl/pi-hinoki-offensive-provider/main/docs/preview.png"
+	},
 	"files": [
 		"index.ts",
 		"src/",
 		"scripts/",
 		"README.md",
-		"CHANGELOG.md"
+		"CHANGELOG.md",
+		"LICENSE"
 	],
-	"pi": {
-		"extensions": [
-			"./index.ts"
-		]
-	},
 	"scripts": {
 		"test": "node --test tests/*.test.ts",
-		"test:live": "node --test tests/live.ts",
 		"test:hosts": "node --test tests/host-compat.ts",
+		"test:live": "node --test tests/live.ts",
 		"typecheck": "node scripts/link-host-types.mjs && tsc --noEmit",
-		"check-key": "node scripts/check-key.ts"
+		"check-key": "node scripts/check-key.ts",
+		"prepublishOnly": "npm test"
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-ai": "*",

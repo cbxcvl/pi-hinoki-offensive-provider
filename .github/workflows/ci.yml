@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck and test (pi 1.0.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Host-provided packages are optional peers; install them only for tsc.
+      - name: Install host types
+        run: npm install --no-save @earendil-works/pi-ai@1.0.2 @earendil-works/pi-coding-agent@1.0.2
+
+      - run: npm run typecheck
+      - run: npm test
+
+      # Skips each host whose binary is missing, so this stays green in CI.
+      - name: Host compatibility
+        run: npm run test:hosts
+
+      - name: Verify the published file list
+        run: npm pack --dry-run
+
+  latest-host:
+    name: Typecheck against latest pi (advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install latest host packages
+        run: npm install --no-save @earendil-works/pi-ai@latest @earendil-works/pi-coding-agent@latest
+
+      - run: npm run typecheck

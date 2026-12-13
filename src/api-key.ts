@@ -24,7 +24,7 @@ export function looksLikeHinokiKey(key: string): boolean {
 	return key.startsWith(API_KEY_PREFIX);
 }
 
-/** Mask a key for display: `hnk_6090…f0de`. */
+/** Mask a key for display: `hnk_ab12…9z8y`. */
 export function maskApiKey(key: string): string {
 	if (key.length <= 12) return "***";
 	return `${key.slice(0, 8)}…${key.slice(-4)}`;

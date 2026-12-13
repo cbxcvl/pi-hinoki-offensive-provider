@@ -19,7 +19,7 @@ test("sanitizeApiKey strips whitespace, control chars and bracketed paste", () =
 test("looksLikeHinokiKey and maskApiKey", () => {
 	assert.equal(looksLikeHinokiKey("hnk_abc"), true);
 	assert.equal(looksLikeHinokiKey("sk-abc"), false);
-	assert.equal(maskApiKey("hnk_60903ba2d2cc5a24e6cd306cb2298fad1"), "hnk_6090…fad1");
+	assert.equal(maskApiKey("hnk_test_0123456789abcdef"), "hnk_test…cdef");
 	assert.equal(maskApiKey("short"), "***");
 });
 

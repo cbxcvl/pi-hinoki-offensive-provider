@@ -2,6 +2,9 @@
 
 ## 0.1.0
 
+- Publishable package: gallery manifest (`pi-package` keyword, `pi.extensions`, `pi.image`), MIT
+  license, CI workflow, and a deterministic preview image generator.
+
 - Register the `hinoki` provider on `https://inference.hinoki.security/v1` over
   `openai-completions`.
 - `/login` API-key flow with catalog validation, plus `HINOKI_API_KEY` support.
