@@ -11,6 +11,10 @@ A custom provider for [pi](https://github.com/earendil-works/pi) and
 
 ![Hinoki Security provider for pi and Oh My Pi](docs/preview.png)
 
+**npm:** [pi-hinoki-offensive-provider](https://www.npmjs.com/package/pi-hinoki-offensive-provider) ·
+**gallery:** [pi.dev/packages/pi-hinoki-offensive-provider](https://pi.dev/packages/pi-hinoki-offensive-provider) ·
+**source:** [github.com/cbxcvl/pi-hinoki-offensive-provider](https://github.com/cbxcvl/pi-hinoki-offensive-provider)
+
 > **Disclaimer:** unofficial, community-maintained integration. It is not affiliated with,
 > endorsed by, or supported by Hinoki Security. You need your own Hinoki account and API key;
 > Hinoki's terms, availability, and pricing apply.
@@ -267,14 +271,28 @@ python3 docs/make-preview.py
 
 ### Releasing
 
+Two ways, both starting from a version bump:
+
 ```sh
-npm login                  # once per machine
-npm version patch          # or minor / major
-npm publish --access public
+npm version patch          # or minor / major: bumps package.json, commits, tags
 git push --follow-tags
 ```
 
-`prepublishOnly` runs the offline test suite, so a broken build cannot be published.
+- **From CI** — the `Release` workflow publishes on any `v*` tag push (and can be run manually).
+  It refuses to publish when the tag does not match `package.json`, publishes with npm provenance,
+  and skips when the repository has no `NPM_TOKEN` secret:
+
+  ```sh
+  gh secret set NPM_TOKEN    # npm automation/granular token allowed to bypass 2FA
+  ```
+
+- **From your machine** — `npm login`, then:
+
+  ```sh
+  npm publish --access public
+  ```
+
+`prepublishOnly` runs the offline test suite, so a broken build cannot be published either way.
 
 `npm pack --dry-run` shows exactly what ships: `index.ts`, `src/`, `scripts/`, README, CHANGELOG and
 LICENSE. Tests and `docs/` stay out of the tarball.

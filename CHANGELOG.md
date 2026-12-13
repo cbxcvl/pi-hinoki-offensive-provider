@@ -4,6 +4,7 @@
 
 - Publishable package: gallery manifest (`pi-package` keyword, `pi.extensions`, `pi.image`), MIT
   license, CI workflow, and a deterministic preview image generator.
+- `Release` workflow: a `v*` tag publishes to npm with provenance when `NPM_TOKEN` is configured.
 
 - Register the `hinoki` provider on `https://inference.hinoki.security/v1` over
   `openai-completions`.
