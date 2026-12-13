@@ -9,3 +9,4 @@
   pricing; offline baseline for the first run.
 - `/hinoki-usage` (credits, request and token quotas) and `/hinoki-refresh`.
 - Tests for catalog mapping, pricing, key hygiene, usage parsing, and HTTP failure paths.
+- Optional live integration test (`npm run test:live`) with free, completion, and full-agent tiers.

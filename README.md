@@ -155,8 +155,27 @@ response storage.
 npm test
 ```
 
-The suite covers catalog mapping, pricing, key hygiene, usage parsing/formatting, and the failure
-paths of every HTTP call. No network and no tokens are required.
+Offline and free: catalog mapping, pricing, key hygiene, usage parsing/formatting, and the failure
+paths of every HTTP call. No network, no tokens.
+
+### Live tests
+
+`tests/live.ts` hits the real endpoint. It is not matched by the `tests/*.test.ts` glob, so `npm test`
+stays offline. Every tier requires `HINOKI_API_KEY`; without it all tiers report `skip`.
+
+| Command | What it checks | Cost |
+| --- | --- | --- |
+| `npm run test:live` | Key accepted, `/v1/models` mapping, `/v1/usage` | free |
+| `HINOKI_LIVE_COMPLETION=1 npm run test:live` | One raw completion with `max_tokens: 16` | ~US$ 0.0004 |
+| `HINOKI_LIVE_AGENT=1 npm run test:live` | Full `pi` run: tool call, answer, usage, cost | ~US$ 0.01 |
+
+The agent tier spawns `pi -ne -e . --no-session`, so only this extension loads (no other installed
+packages, no session file) and the assertion covers what matters: a finished tool call, a final
+assistant message, and reported usage. Set `PI_BIN` to test a binary that is not on `PATH`.
+
+```sh
+HINOKI_API_KEY=hnk_... HINOKI_LIVE_COMPLETION=1 HINOKI_LIVE_AGENT=1 npm run test:live
+```
 
 ## Uninstall
 
