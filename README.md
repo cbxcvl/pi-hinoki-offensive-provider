@@ -1,6 +1,7 @@
 # pi-hinoki-offensive-provider
 
-A custom provider for [pi](https://github.com/earendil-works/pi) that connects to the
+A custom provider for [pi](https://github.com/earendil-works/pi) and
+[Oh My Pi](https://github.com/can1357/oh-my-pi) that connects to the
 [Hinoki Security](https://hinoki.security) inference API
 (`https://inference.hinoki.security/v1`).
 
@@ -25,13 +26,15 @@ This package adds what a static config cannot:
 ## Install
 
 ```sh
-pi install /path/to/pi-hinoki-offensive-provider
+pi install /path/to/pi-hinoki-offensive-provider       # pi
+omp plugin install /path/to/pi-hinoki-offensive-provider   # Oh My Pi
 ```
 
 Or try it for one invocation without installing:
 
 ```sh
 pi -e /path/to/pi-hinoki-offensive-provider
+omp -e /path/to/pi-hinoki-offensive-provider --model hinoki/hinoki-offensive
 ```
 
 Then authenticate and pick a model:
@@ -45,22 +48,46 @@ Then authenticate and pick a model:
 
 Two options, checked in this order:
 
-1. **`/login`** — stored credential in pi's `auth.json` (written by pi itself).
+1. **`/login`** — pick **Hinoki Security** and paste the key. pi stores it in its credential store
+   (on Oh My Pi, in OMP's own store); the extension only ever supplies the prompt and the key.
 2. **Environment variable** — `HINOKI_API_KEY`.
 
 ```sh
 export HINOKI_API_KEY="hnk_..."
 ```
 
+Set the variable *before* starting the host. Oh My Pi does not resolve `$VAR` placeholder provider
+config, so the extension reads `process.env.HINOKI_API_KEY` itself while loading and uses the value
+as the provider key.
+
 The key is only ever sent as `Authorization: Bearer <key>` to the Hinoki endpoint. It is never
 logged, printed, or written by this extension.
+
+## Host differences
+
+The extension detects which extension contract it is running on and adapts. Measured against pi
+1.0.2 and omp 19.5.1:
+
+| Capability | pi | Oh My Pi |
+| --- | --- | --- |
+| `createProvider` / `openAICompletionsApi` (pi-ai native) | yes | absent from the module |
+| `registerProvider(name, config)` (legacy) | yes | yes |
+| Provider `refreshModels` hook | yes | never called |
+| Catalog persistence | yes | no |
+| Model list filtered by credentials | yes | no (auth fails at request time) |
+| Async extension factory | awaited | awaited |
+
+On pi the extension registers a native provider: proper API-key login, live refresh through
+`/v1/models`, and a persisted catalog. On Oh My Pi it uses the legacy registration, reads the
+catalog once while loading (so the model list is still live), and `/hinoki-refresh` re-registers
+with a fresh catalog. Commands work in interactive sessions on both hosts.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `/hinoki-usage` | Credits, request quota, per-model token quota |
-| `/hinoki-refresh` | Refetch `GET /v1/models` now |
+| `/hinoki-refresh` | Refetch `GET /v1/models` now (re-registers on Oh My Pi) |
 
 Verify a key without spending tokens:
 
@@ -77,7 +104,7 @@ All optional, read per request/refresh:
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `HINOKI_API_KEY` | — | API key when `/login` is not used |
-| `HINOKI_BASE_URL` | `https://inference.hinoki.security/v1` | Alternate endpoint or proxy |
+| `HINOKI_BASE_URL` | `https://inference.hinoki.security/v1` | Alternate endpoint, proxy, or mock server |
 | `HINOKI_MAX_OUTPUT_TOKENS` | `32768` | Output limit when the catalog does not declare one |
 | `HINOKI_REASONING` | off | Set to `1`/`true` to expose pi thinking levels for models that accept reasoning controls |
 
@@ -157,6 +184,18 @@ npm test
 
 Offline and free: catalog mapping, pricing, key hygiene, usage parsing/formatting, and the failure
 paths of every HTTP call. No network, no tokens.
+
+### Host compatibility tests
+
+```sh
+npm run test:hosts
+```
+
+Spawns the real `pi` and `omp` binaries against a local mock OpenAI-compatible server
+(`tests/mock-hinoki.ts`), with an isolated `HOME`. It asserts that each host loads the provider,
+sends `Authorization: Bearer <key>`, passes `hinoki-offensive` as the model, and prints the mock
+reply. No network, no credentials, no spend. A host whose binary is missing is skipped; set `PI_BIN`
+or `OMP_BIN` to point elsewhere.
 
 ### Live tests
 

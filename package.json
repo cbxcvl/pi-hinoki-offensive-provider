@@ -1,11 +1,12 @@
 {
 	"name": "pi-hinoki-offensive-provider",
 	"version": "0.1.0",
-	"description": "pi custom provider for the Hinoki Security inference API (inference.hinoki.security)",
+	"description": "Hinoki Security inference provider for pi and Oh My Pi",
 	"type": "module",
 	"keywords": [
 		"pi-package",
 		"pi-extension",
+		"omp-plugin",
 		"hinoki",
 		"provider",
 		"offensive-security"
@@ -26,6 +27,7 @@
 	"scripts": {
 		"test": "node --test tests/*.test.ts",
 		"test:live": "node --test tests/live.ts",
+		"test:hosts": "node --test tests/host-compat.ts",
 		"typecheck": "node scripts/link-host-types.mjs && tsc --noEmit",
 		"check-key": "node scripts/check-key.ts"
 	},

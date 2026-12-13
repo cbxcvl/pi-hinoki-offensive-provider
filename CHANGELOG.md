@@ -10,3 +10,7 @@
 - `/hinoki-usage` (credits, request and token quotas) and `/hinoki-refresh`.
 - Tests for catalog mapping, pricing, key hygiene, usage parsing, and HTTP failure paths.
 - Optional live integration test (`npm run test:live`) with free, completion, and full-agent tiers.
+- Oh My Pi support: the extension detects the host contract and falls back to legacy provider
+  registration with a load-time catalog read, plus `/login` support through the legacy OAuth hook.
+- Host compatibility test (`npm run test:hosts`) that runs the real `pi` and `omp` binaries against
+  a local mock endpoint.
