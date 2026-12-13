@@ -23,11 +23,18 @@ jobs:
 
       - run: npm ci
 
-      # Host-provided packages are optional peers; install them only for tsc.
+      # Host packages are optional peers, so npm treats an in-tree install of
+      # them as already satisfied. Install into a scratch prefix instead.
       - name: Install host types
-        run: npm install --no-save @earendil-works/pi-ai@1.0.2 @earendil-works/pi-coding-agent@1.0.2
+        run: |
+          npm install --prefix "$RUNNER_TEMP/host-types" --no-save --ignore-scripts \
+            @earendil-works/pi-ai@1.0.2 @earendil-works/pi-coding-agent@1.0.2
 
-      - run: npm run typecheck
+      - name: Typecheck
+        run: npm run typecheck
+        env:
+          PI_HOST_MODULES: ${{ runner.temp }}/host-types/node_modules
+
       - run: npm test
 
       # Skips each host whose binary is missing, so this stays green in CI.
@@ -52,6 +59,11 @@ jobs:
       - run: npm ci
 
       - name: Install latest host packages
-        run: npm install --no-save @earendil-works/pi-ai@latest @earendil-works/pi-coding-agent@latest
+        run: |
+          npm install --prefix "$RUNNER_TEMP/host-types" --no-save --ignore-scripts \
+            @earendil-works/pi-ai@latest @earendil-works/pi-coding-agent@latest
 
-      - run: npm run typecheck
+      - name: Typecheck
+        run: npm run typecheck
+        env:
+          PI_HOST_MODULES: ${{ runner.temp }}/host-types/node_modules

@@ -188,6 +188,25 @@ metadata, and catalog refresh — it does not reimplement the wire protocol.
 `compat.supportsStore` is `false` because the endpoint does not implement OpenAI server-side
 response storage.
 
+## Development
+
+```sh
+npm install        # dev tooling only: TypeScript and @types/node
+npm run typecheck  # needs the host packages for types
+```
+
+`typecheck` finds the host packages in a local pi installation. Without one, install them into a
+scratch prefix and point `PI_HOST_MODULES` at it:
+
+```sh
+npm install --prefix /tmp/host-types --no-save --ignore-scripts \
+  @earendil-works/pi-ai@1.0.2 @earendil-works/pi-coding-agent@1.0.2
+PI_HOST_MODULES=/tmp/host-types/node_modules npm run typecheck
+```
+
+They stay out of `dependencies` on purpose: a physical copy in a local install can bypass the
+host's extension module mapping.
+
 ## Tests
 
 ```sh
