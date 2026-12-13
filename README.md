@@ -1,0 +1,169 @@
+# pi-hinoki-offensive-provider
+
+A custom provider for [pi](https://github.com/earendil-works/pi) that connects to the
+[Hinoki Security](https://hinoki.security) inference API
+(`https://inference.hinoki.security/v1`).
+
+> **Disclaimer:** unofficial, community-maintained integration. It is not affiliated with,
+> endorsed by, or supported by Hinoki Security. You need your own Hinoki account and API key;
+> Hinoki's terms, availability, and pricing apply.
+
+## What it adds over `models.json`
+
+The endpoint speaks OpenAI Chat Completions, so a static `models.json` entry already works.
+This package adds what a static config cannot:
+
+- **`/login` support** — pick **Hinoki Security** in `/login` and paste a key once; pi stores it in
+  its own credential store.
+- **Live model discovery** — the catalog is fetched from `GET /v1/models` and refreshed, so new
+  models and context windows appear without editing config.
+- **Catalog pricing** — per-million-token costs (input, cached input, output) are applied to pi's
+  cost accounting, so `/cost` reflects Hinoki's real rates.
+- **`/hinoki-usage`** — credits balance, request quota, and per-model token quota.
+- **`/hinoki-refresh`** — refetch the catalog on demand.
+
+## Install
+
+```sh
+pi install /path/to/pi-hinoki-offensive-provider
+```
+
+Or try it for one invocation without installing:
+
+```sh
+pi -e /path/to/pi-hinoki-offensive-provider
+```
+
+Then authenticate and pick a model:
+
+```txt
+/login      # choose "Hinoki Security", paste your hnk_... key
+/model      # choose "Hinoki Offensive One"
+```
+
+## Authentication
+
+Two options, checked in this order:
+
+1. **`/login`** — stored credential in pi's `auth.json` (written by pi itself).
+2. **Environment variable** — `HINOKI_API_KEY`.
+
+```sh
+export HINOKI_API_KEY="hnk_..."
+```
+
+The key is only ever sent as `Authorization: Bearer <key>` to the Hinoki endpoint. It is never
+logged, printed, or written by this extension.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/hinoki-usage` | Credits, request quota, per-model token quota |
+| `/hinoki-refresh` | Refetch `GET /v1/models` now |
+
+Verify a key without spending tokens:
+
+```sh
+HINOKI_API_KEY=hnk_... npm run check-key
+```
+
+`check-key` only calls `GET /v1/models` and `GET /v1/usage`.
+
+## Configuration
+
+All optional, read per request/refresh:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HINOKI_API_KEY` | — | API key when `/login` is not used |
+| `HINOKI_BASE_URL` | `https://inference.hinoki.security/v1` | Alternate endpoint or proxy |
+| `HINOKI_MAX_OUTPUT_TOKENS` | `32768` | Output limit when the catalog does not declare one |
+| `HINOKI_REASONING` | off | Set to `1`/`true` to expose pi thinking levels for models that accept reasoning controls |
+
+Model metadata comes from `GET /v1/models`:
+
+- `id`, `display_name` → model id and label
+- `context_window` → context window (default `1048576`)
+- `max_output_tokens` / `max_completion_tokens` → output limit
+- `pricing.*_per_million_tokens` → pi cost rates (`cacheWrite` uses the input rate)
+
+A baseline `hinoki-offensive` entry is registered offline so the provider works before the first
+successful refresh.
+
+### Adjusting metadata further
+
+`models.json` overrides sit above extension models, so anything the catalog cannot express can be
+set per model:
+
+```json
+{
+  "providers": {
+    "hinoki": {
+      "modelOverrides": {
+        "hinoki-offensive": {
+          "reasoning": true,
+          "maxTokens": 65536,
+          "promptCache": { "short": 300, "long": 3600 }
+        }
+      }
+    }
+  }
+}
+```
+
+## Without this package
+
+If all you want is static access, this alone is enough:
+
+```json
+{
+  "providers": {
+    "hinoki": {
+      "baseUrl": "https://inference.hinoki.security/v1",
+      "api": "openai-completions",
+      "apiKey": "$HINOKI_API_KEY",
+      "compat": { "supportsStore": false },
+      "models": [
+        {
+          "id": "hinoki-offensive",
+          "name": "Hinoki Offensive One",
+          "input": ["text", "image"],
+          "contextWindow": 1048576,
+          "cost": { "input": 0.8, "output": 1.2, "cacheRead": 0.08, "cacheWrite": 0.8 },
+          "maxTokens": 32768,
+          "reasoning": false
+        }
+      ]
+    }
+  }
+}
+```
+
+## How streaming works
+
+Streaming, tool calls, image input, usage accounting, and cancellation are delegated to pi-ai's
+built-in `openai-completions` implementation. This package only owns authentication, model
+metadata, and catalog refresh — it does not reimplement the wire protocol.
+
+`compat.supportsStore` is `false` because the endpoint does not implement OpenAI server-side
+response storage.
+
+## Tests
+
+```sh
+npm test
+```
+
+The suite covers catalog mapping, pricing, key hygiene, usage parsing/formatting, and the failure
+paths of every HTTP call. No network and no tokens are required.
+
+## Uninstall
+
+```sh
+pi remove /path/to/pi-hinoki-offensive-provider
+```
+
+## License
+
+MIT

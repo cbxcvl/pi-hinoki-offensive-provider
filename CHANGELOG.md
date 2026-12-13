@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0
+
+- Register the `hinoki` provider on `https://inference.hinoki.security/v1` over
+  `openai-completions`.
+- `/login` API-key flow with catalog validation, plus `HINOKI_API_KEY` support.
+- Live catalog discovery from `GET /v1/models`, including context window and per-million-token
+  pricing; offline baseline for the first run.
+- `/hinoki-usage` (credits, request and token quotas) and `/hinoki-refresh`.
+- Tests for catalog mapping, pricing, key hygiene, usage parsing, and HTTP failure paths.
